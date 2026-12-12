@@ -61,17 +61,13 @@
     <textarea id="inp" placeholder="Mesaj yazın veya konuşun..."></textarea>
     <button id="snd" class="c-btn btn-red">➤</button>
   </div>
-
   <script>
     const DEF = "Sen Ultron'sun. Soğukkanlı, zeki, net ve hafif alaycı bir yapay zekasın. Kısa ve öz yanıt ver.";
     const $ = id => document.getElementById(id);
     let sess = JSON.parse(localStorage.getItem("u_sess") || "[]");
     let cid = Date.now().toString();
     let hist = new Array();
-    let talk = true;
-    let busy = false;
-    let lis = false;
-    let rec = null;
+    let talk = true, busy = false, lis = false, rec = null;
 
     $("key").value = localStorage.getItem("u_key") || "";
     $("sys").value = localStorage.getItem("u_sys") || DEF;
@@ -132,9 +128,7 @@
       if (!talk || !("speechSynthesis" in window)) return;
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(t.replace(/[*#`]/g, ""));
-      u.lang = "tr-TR";
-      u.rate = 1.05;
-      u.pitch = 0.85;
+      u.lang = "tr-TR"; u.rate = 1.05; u.pitch = 0.85;
       u.onstart = () => badge("Konuşuyor...", 1);
       u.onend = () => badge(lis ? "Dinliyor..." : "Hazır", lis);
       speechSynthesis.speak(u);
@@ -144,36 +138,26 @@
       const t = (ov !== undefined ? ov : $("inp").value).trim();
       if (!t || busy) return;
       const k = localStorage.getItem("u_key");
-      if (!k) {
-        $("sPan").classList.add("open");
-        add("Önce ⚙️ Ayarlar'dan API anahtarını gir.", "bot");
-        return;
-      }
+      if (!k) { $("sPan").classList.add("open"); add("Önce ⚙️ Ayarlar'dan API anahtarını gir.", "bot"); return; }
       if (ov === undefined) $("inp").value = "";
       add(t, "user");
       hist.push({ role: "user", parts: Array.of({ text: t }) });
-      busy = true;
-      $("snd").disabled = true;
+      busy = true; $("snd").disabled = true;
       const ld = add("Düşünüyor...", "bot");
 
       try {
         const codes = Array.of(104,116,116,112,115,58,47,47,103,101,110,101,114,97,116,105,118,101,108,97,110,103,117,97,103,101,46,103,111,111,103,108,101,97,112,105,115,46,99,111,109,47,118,49,98,101,116,97,47,109,111,100,101,108,115,47,103,101,109,105,110,105,45,50,46,53,45,102,108,97,115,104,58,103,101,110,101,114,97,116,101,67,111,110,116,101,110,116,63,107,101,121,61);
         const apiUrl = String.fromCharCode.apply(null, codes) + encodeURIComponent(k);
-
         const res = await fetch(apiUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: { parts: Array.of({ text: localStorage.getItem("u_sys") || DEF }) },
-            contents: hist
-          })
+          body: JSON.stringify({ systemInstruction: { parts: Array.of({ text: localStorage.getItem("u_sys") || DEF }) }, contents: hist })
         });
         const data = await res.json();
         if (!res.ok) throw new Error((data.error && data.error.message) || "API hatası");
         const cand = data.candidates && data.candidates.at(0);
         const part = cand && cand.content && cand.content.parts && cand.content.parts.at(0);
         const rep = (part && part.text) || "Yanıt yok.";
-
         ld.textContent = rep;
         hist.push({ role: "model", parts: Array.of({ text: rep }) });
 
@@ -182,47 +166,25 @@
         else sess.unshift({ id: cid, t: hist.at(0).parts.at(0).text.slice(0, 28), m: hist.slice() });
         localStorage.setItem("u_sess", JSON.stringify(sess));
         speak(rep);
-      } catch (e) {
-        ld.textContent = "Hata: " + e.message;
-      } finally {
-        busy = false;
-        $("snd").disabled = false;
-      }
+      } catch (e) { ld.textContent = "Hata: " + e.message; }
+      finally { busy = false; $("snd").disabled = false; }
     }
 
     $("snd").onclick = () => send();
-    $("inp").onkeydown = e => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        send();
-      }
-    };
+    $("inp").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } };
 
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SR) {
-      rec = new SR();
-      rec.lang = "tr-TR";
+      rec = new SR(); rec.lang = "tr-TR";
       rec.onstart = () => { lis = true; $("mic").classList.add("btn-red"); badge("Dinliyor...", 1); };
-      rec.onresult = e => {
-        const res0 = e.results.item(0);
-        const alt0 = res0 && res0.item(0);
-        if (alt0) send(alt0.transcript);
-      };
+      rec.onresult = e => { const r = e.results.item(0); const a = r && r.item(0); if (a) send(a.transcript); };
       rec.onerror = () => { lis = false; $("mic").classList.remove("btn-red"); badge("Ses Hatası"); };
       rec.onend = () => { lis = false; $("mic").classList.remove("btn-red"); badge("Hazır"); };
-      $("mic").onclick = () => {
-        if (lis) rec.stop();
-        else {
-          if ("speechSynthesis" in window) speechSynthesis.cancel();
-rec.start();
-}
-};
-} else {
-$("mic").disabled = true;
-}
-if (!$("key").value) {
-$("sPan").classList.add("open");
-add("Sistem çevrimiçi. Yukarıya API anahtarını gir.", "bot");
-} else {
-add("ULTRON çevrimiçi, Efendim.", "bot");
-}
+      $("mic").onclick = () => { if (lis) rec.stop(); else { if ("speechSynthesis" in window) speechSynthesis.cancel(); rec.start(); } };
+    } else $("mic").disabled = true;
+
+    if (!$("key").value) { $("sPan").classList.add("open"); add("Sistem çevrimiçi. Yukarıya API anahtarını gir.", "bot"); }
+    else add("ULTRON çevrimiçi, Efendim.", "bot");
+  </script>
+</body>
+</html>
