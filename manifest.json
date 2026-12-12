@@ -1,0 +1,15 @@
+{
+  "name": "ULTRON AI",
+  "short_name": "ULTRON",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#b91c1c",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
