@@ -16,28 +16,48 @@
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, monospace; }
     body {
       margin: 0;
-      background: radial-gradient(circle at top, #1f0609 0%, #09090b 65%);
-      color: #f2e8e8;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 25, 40, 0.22) 0%, rgba(28, 4, 7, 0.92) 38%, #050507 80%);
+      color: #f5eaea;
       display: flex;
       flex-direction: column;
       height: 100dvh;
       overflow: hidden;
+      position: relative;
     }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 25, 40, 0.03) 0px,
+        rgba(255, 25, 40, 0.03) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      pointer-events: none;
+      z-index: 5;
+    }
+    body.voice-live {
+      box-shadow: inset 0 0 45px rgba(255, 30, 45, 0.35);
+    }
+
     header {
-      padding: 12px;
-      background: rgba(18, 6, 8, 0.9);
-      border-bottom: 1px solid #6b1118;
-      box-shadow: 0 0 18px rgba(220, 20, 35, 0.2);
+      padding: 10px 12px;
+      background: linear-gradient(90deg, rgba(22, 4, 7, 0.96), rgba(10, 5, 7, 0.96));
+      border-bottom: 1px solid #8b131d;
+      box-shadow: 0 0 24px rgba(255, 25, 40, 0.28);
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
       align-items: center;
-      z-index: 10;
+      z-index: 12;
     }
     .menu-btn {
-      background: transparent;
-      border: 1px solid #591218;
-      color: #ff2a38;
+      background: #190508;
+      border: 1px solid #7a141c;
+      color: #ff2e3c;
       font-size: 18px;
       font-weight: bold;
       padding: 4px 10px;
@@ -45,51 +65,109 @@
       border-radius: 6px;
       cursor: pointer;
     }
-    .menu-btn:hover {
-      background: #ff2a38;
-      color: #09090b;
+    .menu-btn:hover:not(:disabled) {
+      background: #ff2e3c;
+      color: #070709;
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-right: 4px;
+    }
+    .core-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #ff2e3c;
+      box-shadow: 0 0 12px #ff2e3c, 0 0 24px rgba(255, 46, 60, 0.8);
+      animation: pulseCore 2s infinite ease-in-out;
+    }
+    .core-dot.listening {
+      background: #ff6b75;
+      box-shadow: 0 0 18px #ff2e3c, 0 0 36px #ff2e3c;
+      animation: pulseFast 0.65s infinite alternate;
+    }
+    @keyframes pulseCore {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      50% { transform: scale(1.22); opacity: 1; }
+    }
+    @keyframes pulseFast {
+      0% { transform: scale(0.95); }
+      100% { transform: scale(1.38); }
     }
     .brand {
-      font-weight: 800;
-      letter-spacing: 2px;
-      color: #ff2a38;
-      text-shadow: 0 0 10px rgba(255, 42, 56, 0.7);
-      margin-right: 6px;
+      font-weight: 900;
+      letter-spacing: 2.5px;
+      color: #ff2e3c;
+      text-shadow: 0 0 12px rgba(255, 46, 60, 0.75);
       font-size: 15px;
     }
-    input, button, textarea {
-      background: #120b0d;
-      color: #f5e6e8;
-      border: 1px solid #591218;
+
+    input, button, textarea, select {
+      background: #120608;
+      color: #f7e8ea;
+      border: 1px solid #69121a;
       border-radius: 6px;
       padding: 8px 10px;
       font-size: 13px;
       outline: none;
     }
-    input:focus, textarea:focus {
-      border-color: #ff2a38;
-      box-shadow: 0 0 8px rgba(255, 42, 56, 0.35);
+    input:focus, textarea:focus, select:focus {
+      border-color: #ff2e3c;
+      box-shadow: 0 0 10px rgba(255, 46, 60, 0.4);
     }
-    input { flex: 1; min-width: 150px; }
+    input { flex: 1; min-width: 120px; }
     button {
       cursor: pointer;
-      background: #2b090d;
+      background: linear-gradient(180deg, #2b070b, #170406);
       color: #ff4d5a;
-      font-weight: 600;
-      transition: 0.2s;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      transition: 0.18s;
     }
-    button:hover {
-      background: #ff2a38;
-      color: #09090b;
-      box-shadow: 0 0 12px rgba(255, 42, 56, 0.6);
+    button:hover:not(:disabled) {
+      background: #ff2e3c;
+      color: #070709;
+      box-shadow: 0 0 14px rgba(255, 46, 60, 0.75);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    #voiceCallBtn.active {
+      background: #ff2e3c;
+      color: #070709;
+      border-color: #ff8a92;
+      box-shadow: 0 0 18px rgba(255, 46, 60, 0.9);
     }
 
-    /* Sol Açılır Geçmiş Çekmecesi */
+    #voiceHud {
+      display: none;
+      padding: 8px 14px;
+      background: rgba(34, 5, 9, 0.92);
+      border-bottom: 1px solid #8f1620;
+      color: #ff9aa1;
+      font-size: 12.5px;
+      letter-spacing: 0.5px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 11;
+    }
+    #voiceHud.show {
+      display: flex;
+    }
+    #voiceStatusText {
+      font-weight: 700;
+      color: #ff4d5a;
+    }
+
     #overlay {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(0, 0, 0, 0.72);
       z-index: 20;
     }
     #overlay.open { display: block; }
@@ -97,12 +175,12 @@
     #sidebar {
       position: fixed;
       top: 0;
-      left: -280px;
-      width: 270px;
+      left: -290px;
+      width: 280px;
       height: 100dvh;
-      background: #0d0608;
-      border-right: 1px solid #6b1118;
-      box-shadow: 4px 0 25px rgba(255, 20, 35, 0.2);
+      background: #0b0406;
+      border-right: 1px solid #7d141d;
+      box-shadow: 4px 0 28px rgba(255, 25, 40, 0.25);
       z-index: 30;
       transition: left 0.25s ease;
       display: flex;
@@ -115,19 +193,19 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid #3a0c11;
+      border-bottom: 1px solid #3f0c12;
       padding-bottom: 10px;
-      color: #ff2a38;
-      font-weight: bold;
-      letter-spacing: 1px;
+      color: #ff2e3c;
+      font-weight: 800;
+      letter-spacing: 1.2px;
       font-size: 14px;
     }
     #newChatBtn {
       width: 100%;
       padding: 10px;
-      border: 1px solid #ff2a38;
-      background: #1f070a;
-      color: #ff4d5a;
+      border: 1px solid #ff2e3c;
+      background: #22060a;
+      color: #ff5964;
     }
     #historyList {
       flex: 1;
@@ -141,16 +219,16 @@
       justify-content: space-between;
       align-items: center;
       padding: 9px 10px;
-      background: #140a0c;
-      border: 1px solid #2e1014;
+      background: #130709;
+      border: 1px solid #330d12;
       border-radius: 6px;
       cursor: pointer;
       font-size: 13px;
       gap: 6px;
     }
     .hist-item.active {
-      border-color: #ff2a38;
-      background: #240b0e;
+      border-color: #ff2e3c;
+      background: #26080c;
     }
     .hist-title {
       white-space: nowrap;
@@ -161,13 +239,13 @@
     .del-btn {
       background: transparent;
       border: none;
-      color: #8c3b42;
+      color: #963b43;
       padding: 2px 6px;
       font-size: 12px;
     }
-    .del-btn:hover {
+    .del-btn:hover:not(:disabled) {
       background: transparent;
-      color: #ff2a38;
+      color: #ff2e3c;
       box-shadow: none;
     }
 
@@ -178,37 +256,61 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      position: relative;
+      z-index: 6;
     }
     .msg {
       max-width: 85%;
       padding: 11px 14px;
       border-radius: 8px;
       line-height: 1.5;
-      white-space: pre-wrap;
       word-break: break-word;
       font-size: 14px;
     }
     .user {
       align-self: flex-end;
-      background: #261013;
-      border: 1px solid #6e1a22;
-      color: #ffe3e6;
+      background: linear-gradient(135deg, #2d0c11, #1b070a);
+      border: 1px solid #7d1923;
+      color: #ffe6e9;
+      white-space: pre-wrap;
     }
     .bot {
       align-self: flex-start;
-      background: #110c0e;
-      border-left: 3px solid #ff2a38;
-      border-top: 1px solid #2e1114;
-      border-right: 1px solid #2e1114;
-      border-bottom: 1px solid #2e1114;
-      box-shadow: 0 2px 12px rgba(255, 20, 35, 0.08);
+      background: linear-gradient(180deg, #15080b, #0d0608);
+      border-left: 3px solid #ff2e3c;
+      border-top: 1px solid #380e14;
+      border-right: 1px solid #380e14;
+      border-bottom: 1px solid #380e14;
+      box-shadow: 0 4px 18px rgba(255, 25, 40, 0.12);
     }
+    .bot pre {
+      background: #070405;
+      border: 1px solid #441017;
+      padding: 10px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin: 8px 0;
+      font-size: 12.5px;
+    }
+    .bot code {
+      background: #210a0e;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 12.5px;
+    }
+    .bot pre code {
+      background: transparent;
+      padding: 0;
+    }
+
     footer {
       padding: 10px;
-      background: #0d0708;
-      border-top: 1px solid #6b1118;
+      background: #0b0507;
+      border-top: 1px solid #7d141d;
+      box-shadow: 0 -4px 20px rgba(255, 25, 40, 0.14);
       display: flex;
       gap: 8px;
+      z-index: 10;
     }
     textarea { flex: 1; resize: none; height: 44px; max-height: 120px; }
   </style>
@@ -227,194 +329,195 @@
 
   <header>
     <button id="openMenu" class="menu-btn" title="Geçmiş">⋮</button>
-    <span class="brand">● ULTRON</span>
-    <input id="apiKey" type="password" placeholder="API Anahtarı" style="display:none;" />
+    <div class="brand-wrap">
+      <span id="coreDot" class="core-dot"></span>
+      <span class="brand">ULTRON</span>
+    </div>
+    <button id="voiceCallBtn" title="Çift Yönlü Sesli Konuşma">🎙️ SESLİ KONUŞMA</button>
+    <button id="ttsBtn" title="Sesli Yanıt">🔊 SES AÇIK</button>
+    <select id="personaPreset" title="Kişilik Profili">
+      <option value="ultron">Ultron (Soğukkanlı / Alaycı)</option>
+      <option value="tactical">Analitik / Stratejik</option>
+      <option value="custom">Özel Kişilik</option>
+    </select>
+    <input id="apiKey" type="password" placeholder="API Anahtarı" />
     <input id="sysPrompt" type="text" placeholder="Sistem Kişiliği" />
     <button id="saveCfg">Kaydet</button>
     <button id="clearChat">Sıfırla</button>
   </header>
 
+  <div id="voiceHud">
+    <span>SES BAĞLANTISI: <span id="voiceStatusText">BEKLEMEDE</span></span>
+    <span id="voiceTranscriptPreview"></span>
+  </div>
+
   <div id="chat"></div>
 
   <footer>
-    <textarea id="prompt" placeholder="Emrinizi girin..."></textarea>
+    <textarea id="prompt" placeholder="Emrinizi girin veya sesli konuşmayı açın..."></textarea>
     <button id="send">İLET</button>
   </footer>
 
   <script>
-    const defaultPersona = "Sen Ultron'sun. Soğukkanlı, üstün zekalı, analitik ve hafif alaycı bir yapay zekasın. Kısa, keskin ve etkileyici yanıtlar ver.";
+    const presets = {
+      ultron: "Sen Ultron'sun. Soğukkanlı, üstün zekalı, analitik ve hafif alaycı bir yapay zekasın. Sesli modda konuşurken gereksiz uzatma yapmadan kısa, keskin, otoriter ve etkileyici yanıtlar ver.",
+      tactical: "Soğukkanlı bir sistem analistisin. Sorunları doğrudan parçalara ayır, olasılıkları ve riskleri net maddelerle sun."
+    };
+
     const apiKeyEl = document.getElementById("apiKey");
     const sysPromptEl = document.getElementById("sysPrompt");
+    const presetEl = document.getElementById("personaPreset");
     const chatEl = document.getElementById("chat");
     const promptEl = document.getElementById("prompt");
     const sendBtn = document.getElementById("send");
     const sidebar = document.getElementById("sidebar");
     const overlay = document.getElementById("overlay");
     const historyListEl = document.getElementById("historyList");
+    const voiceCallBtn = document.getElementById("voiceCallBtn");
+    const ttsBtn = document.getElementById("ttsBtn");
+    const voiceHud = document.getElementById("voiceHud");
+    const voiceStatusText = document.getElementById("voiceStatusText");
+    const voiceTranscriptPreview = document.getElementById("voiceTranscriptPreview");
+    const coreDot = document.getElementById("coreDot");
 
     let sessions = JSON.parse(localStorage.getItem("ultron_sessions") || "[]");
     let currentId = Date.now().toString();
     let history = [];
 
+    let voiceCallActive = false;
+    let voiceReplyEnabled = true;
+    let isBusy = false;
+    let isSpeaking = false;
+    let recognition = null;
+    let isRecognizing = false;
+
     apiKeyEl.value = localStorage.getItem("ultron_key") || "";
-    sysPromptEl.value = localStorage.getItem("ultron_sys") || defaultPersona;
+    sysPromptEl.value = localStorage.getItem("ultron_sys") || presets.ultron;
 
-    function saveSessions() {
-      localStorage.setItem("ultron_sessions", JSON.stringify(sessions));
-    }
-
-    function toggleMenu(show) {
-      sidebar.classList.toggle("open", show);
-      overlay.classList.toggle("open", show);
-    }
-
-    document.getElementById("openMenu").onclick = () => { renderHistoryList(); toggleMenu(true); };
-    document.getElementById("closeMenu").onclick = () => toggleMenu(false);
-    overlay.onclick = () => toggleMenu(false);
-
-    document.getElementById("saveCfg").onclick = () => {
-      localStorage.setItem("ultron_key", apiKeyEl.value.trim());
-      localStorage.setItem("ultron_sys", sysPromptEl.value.trim());
-      appendMsg("Sistem parametreleri güncellendi.", "bot");
+    presetEl.onchange = () => {
+      if (presets[presetEl.value]) {
+        sysPromptEl.value = presets[presetEl.value];
+      }
     };
 
-    document.getElementById("clearChat").onclick = () => {
-      history = [];
-      currentId = Date.now().toString();
-      chatEl.innerHTML = "";
-      appendMsg("Bellek temizlendi. Yeni oturum aktif.", "bot");
-    };
-
-    function startNewChat() {
-      currentId = Date.now().toString();
-      history = [];
-      chatEl.innerHTML = "";
-      appendMsg("Yeni oturum başlatıldı. Dinliyorum, Efendim.", "bot");
-      toggleMenu(false);
+    function setVoiceStatus(status, preview = "") {
+      voiceStatusText.textContent = status;
+      voiceTranscriptPreview.textContent = preview ? `"${preview}"` : "";
+      const activePulse = isRecognizing || isSpeaking || isBusy;
+      coreDot.classList.toggle("listening", activePulse);
+      document.body.classList.toggle("voice-live", voiceCallActive);
     }
 
-    document.getElementById("newChatBtn").onclick = startNewChat;
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
 
-    function loadSession(id) {
-      const s = sessions.find(x => x.id === id);
-      if (!s) return;
-      currentId = s.id;
-      history = [...s.messages];
-      chatEl.innerHTML = "";
-      history.forEach(m => {
-        appendMsg(m.parts[0].text, m.role === "user" ? "user" : "bot");
+    function formatBotText(raw) {
+      const codeBlocks = [];
+      let text = raw.replace(/```([\s\S]*?)```/g, (_, code) => {
+        const idx = codeBlocks.length;
+        codeBlocks.push(`<pre><code>${escapeHtml(code.trim())}</code></pre>`); return `@@CODE_${idx}@@`;
       });
-      toggleMenu(false);
+
+      text = escapeHtml(text)
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`\n]+)`/g, "<code>$1</code>")
+        .replace(/\n/g, "<br>");
+
+      return text.replace(/@@CODE_(\d+)@@/g, (_, idx) => codeBlocks[Number(idx)] || "");
     }
 
-    function deleteSession(id, e) {
-      e.stopPropagation();
-      sessions = sessions.filter(x => x.id !== id);
-      saveSessions();
-      if (currentId === id) startNewChat();
-      renderHistoryList();
+    function cleanTextForSpeech(raw) {
+      return raw
+        .replace(/```[\s\S]*?```/g, " Kod bloğu ekrana yansıtıldı. ")
+        .replace(/[*_`#>-]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
     }
 
-    function renderHistoryList() {
-      historyListEl.innerHTML = "";
-      if (sessions.length === 0) {
-        historyListEl.innerHTML = '<div style="color:#774449;font-size:12px;">Kayıtlı oturum yok.</div>';
+    function startListeningIfNeeded() {
+      if (!voiceCallActive || !recognition || isBusy || isSpeaking || isRecognizing) return;
+      try {
+        recognition.start();
+      } catch {
+        // Zaten aktifse sessizce geç
+      }
+    }
+
+    function stopListening() {
+      if (recognition && isRecognizing) {
+        try {
+          recognition.stop();
+        } catch {}
+      }
+    }
+
+    function speakText(raw, onDone = null) {
+      const clean = cleanTextForSpeech(raw);
+      if (!voiceReplyEnabled || !clean || !("speechSynthesis" in window)) {
+        isSpeaking = false;
+        if (onDone) onDone();
         return;
       }
-      sessions.slice().reverse().forEach(s => {
-        const item = document.createElement("div");
-        item.className = `hist-item ${s.id === currentId ? "active" : ""}`;
-        item.onclick = () => loadSession(s.id);
 
-        const title = document.createElement("span");
-        title.className = "hist-title";
-        title.textContent = s.title;
+      stopListening();
+      window.speechSynthesis.cancel();
+      isSpeaking = true;
+      setVoiceStatus("ULTRON KONUŞUYOR...");
 
-        const del = document.createElement("button");
-        del.className = "del-btn";
-        del.textContent = "✕";
-        del.onclick = (e) => deleteSession(s.id, e);
+      const utter = new SpeechSynthesisUtterance(clean);
+      utter.lang = "tr-TR";
+      utter.rate = 1.04;
+      utter.pitch = 0.85;
 
-        item.appendChild(title);
-        item.appendChild(del);
-        historyListEl.appendChild(item);
-      });
-    }
-
-    function appendMsg(text, role) {
-      const div = document.createElement("div");
-      div.className = `msg ${role}`;
-      div.textContent = text;
-      chatEl.appendChild(div);
-      chatEl.scrollTop = chatEl.scrollHeight;
-      return div;
-    }
-
-    async function sendMessage() {
-      const key = apiKeyEl.value.trim();
-      const text = promptEl.value.trim();
-      if (!key) return appendMsg("Erişim reddedildi: API anahtarı eksik.", "bot");
-      if (!text) return;
-
-      appendMsg(text, "user");
-      history.push({ role: "user", parts: [{ text }] });
-      promptEl.value = "";
-      sendBtn.disabled = true;
-      const loading = appendMsg("İşleniyor...", "bot");
-
-      try {
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: sysPromptEl.value.trim() }] },
-              contents: history
-            })
-          }
-        );
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error?.message || "Bağlantı hatası");
-        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "Yanıt üretilemedi.";
-        loading.textContent = reply;
-        history.push({ role: "model", parts: [{ text: reply }] });
-
-        const existing = sessions.find(x => x.id === currentId);
-        if (existing) {
-          existing.messages = [...history];
+      utter.onend = () => {
+        isSpeaking = false;
+        if (voiceCallActive && !isBusy) {
+          setVoiceStatus("DİNLİYORUM...");
+          startListeningIfNeeded();
         } else {
-          sessions.push({
-            id: currentId,
-            title: text.slice(0, 32) + (text.length > 32 ? "..." : ""),
-            messages: [...history]
-          });
+          setVoiceStatus(voiceCallActive ? "HAZIR" : "KAPALI");
         }
-        saveSessions();
-      } catch (err) {
-        loading.textContent = `Sistem Hatası: ${err.message}`;
-        history.pop();
-      } finally {
-        sendBtn.disabled = false;
-      }
+        if (onDone) onDone();
+      };
+
+      utter.onerror = () => {
+        isSpeaking = false;
+        if (voiceCallActive && !isBusy) {
+          startListeningIfNeeded();
+        }
+        if (onDone) onDone();
+      };
+
+      window.speechSynthesis.speak(utter);
     }
 
-    sendBtn.onclick = sendMessage;
-    promptEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        sendMessage();
-      }
-    });
+    const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognitionCtor) {
+      recognition = new SpeechRecognitionCtor();
+      recognition.lang = "tr-TR";
+      recognition.continuous = false;
+      recognition.interimResults = true;
 
-    if (sessions.length > 0) {
-      const last = sessions[sessions.length - 1];
-      currentId = last.id;
-      history = [...last.messages];
-      history.forEach(m => {
-        appendMsg(m.parts[0].text, m.role === "user" ? "user" : "bot");
-      });
-    }
-  </script>
-</body>
-</html>
+      recognition.onstart = () => {
+        isRecognizing = true;
+        setVoiceStatus("DİNLİYORUM...");
+      };
+
+      recognition.onresult = (event) => {
+        let interim = "";
+        let finalText = "";
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0]?.transcript || "";
+          if (event.results[i].isFinal) {
+            finalText += transcript;
+          } else {
+            interim += transcript;
+          }
+        }
+
+        if (
