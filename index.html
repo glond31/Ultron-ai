@@ -5,11 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#b91c1c" />
-  <script>
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
-    }
-  </script>
   <title>ULTRON</title>
   <style>
     * {
@@ -35,7 +30,6 @@
       background: #09090b;
     }
 
-    /* Tek satır, sade üst bar */
     .topbar {
       height: 54px;
       padding: 0 12px;
@@ -112,7 +106,6 @@
       color: #ffffff;
     }
 
-    /* Ayarlar paneli (tıklanınca açılır, yer kaplamaz) */
     .settings-panel {
       display: none;
       padding: 12px;
@@ -166,7 +159,6 @@
       background: #b91c1c;
     }
 
-    /* Geçmiş çekmecesi */
     .overlay {
       display: none;
       position: fixed;
@@ -256,7 +248,6 @@
       color: #ef4444;
     }
 
-    /* Sohbet alanı */
     .chat {
       flex: 1;
       overflow-y: auto;
@@ -273,13 +264,13 @@
       font-size: 14.5px;
       line-height: 1.55;
       word-break: break-word;
+      white-space: pre-wrap;
     }
 
     .msg.user {
       align-self: flex-end;
       background: #27272a;
       color: #fafafa;
-      white-space: pre-wrap;
     }
 
     .msg.bot {
@@ -290,29 +281,6 @@
       color: #f4f4f5;
     }
 
-    .msg.bot pre {
-      background: #09090b;
-      border: 1px solid #27272a;
-      padding: 10px;
-      border-radius: 8px;
-      overflow-x: auto;
-      margin: 8px 0;
-      font-size: 13px;
-    }
-
-    .msg.bot code {
-      background: #27272a;
-      padding: 2px 5px;
-      border-radius: 4px;
-      font-size: 13px;
-    }
-
-    .msg.bot pre code {
-      background: transparent;
-      padding: 0;
-    }
-
-    /* Alt giriş alanı: sabit mikrofon + yazı kutusu + gönder */
     .composer-wrap {
       padding: 10px 12px 14px;
       background: #09090b;
@@ -408,7 +376,7 @@
       <div class="topbar-left">
         <button id="openDrawerBtn" class="icon-btn" title="Geçmiş">☰</button>
         <span class="brand">ULTRON</span>
-        <span id="voiceBadge" class="status-pill">Ses Kapalı</span>
+        <span id="voiceBadge" class="status-pill">Hazır</span>
       </div>
 
       <div class="topbar-actions">
@@ -460,85 +428,222 @@
     const voiceBadge = document.getElementById("voiceBadge");
     const micBtn = document.getElementById("micBtn");
     const promptInput = document.getElementById("promptInput");
-    const sendBtn = document.getElementById("sendBtn");
-    const chatEl = document.getElementById("chat");
-
-    let sessions = JSON.parse(localStorage.getItem("ultron_sessions") || "[]");
-    let currentId = Date.now().toString();
-    let history = [];
-
-    let ttsEnabled = true;
-    let voiceLoopActive = false;
-    let isBusy = false;
-    let isSpeaking = false;
-    let isListening = false;
-    let recognition = null;
-
-    apiKeyInput.value = localStorage.getItem("ultron_key") || "";
-    sysPromptInput.value = localStorage.getItem("ultron_sys") || DEFAULT_PERSONA;
-
-    function setBadge(text, active = false) {
-      voiceBadge.textContent = text;
-      voiceBadge.classList.toggle("active", active);
-    }
-
-    function saveSessions() {
-      localStorage.setItem("ultron_sessions", JSON.stringify(sessions));
-    }
-
-    function toggleDrawer(open) {
-      drawer.classList.toggle("open", open);
-      overlay.classList.toggle("open", open);
-    }
-
-    openDrawerBtn.onclick = () => {
-      renderHistory();
-      toggleDrawer(true);
-    };
-    closeDrawerBtn.onclick = () => toggleDrawer(false);
-    overlay.onclick = () => toggleDrawer(false);
-
-    settingsToggleBtn.onclick = () => {
-      settingsPanel.classList.toggle("open");
-    };
-
-    saveSettingsBtn.onclick = () => {
-      localStorage.setItem("ultron_key", apiKeyInput.value.trim());
-      localStorage.setItem("ultron_sys", sysPromptInput.value.trim() || DEFAULT_PERSONA);
-      settingsPanel.classList.remove("open");
-      appendMsg("Ayarlar kaydedildi, Efendim.", "bot");
-    };
-
-    clearBtn.onclick = () => {
-      history = [];
-      currentId = Date.now().toString();
-      chatEl.innerHTML = "";
-      appendMsg("Sohbet temizlendi.", "bot");
-    };
-
-    newSessionBtn.onclick = () => {
-      currentId = Date.now().toString();
-      history = [];
-      chatEl.innerHTML = "";
-      appendMsg("Yeni sohbet açıldı, Efendim.", "bot");
-      toggleDrawer(false);
-    };
-
-    function loadSession(id) {
-      const found = sessions.find(s => s.id === id);
-      if (!found) return;
-      currentId = found.id;
-      history = [...found.messages];
-      chatEl.innerHTML = "";
-      history.forEach(m => {
-        appendMsg(m.parts[0].text, m.role === "user" ? "user" : "bot");
-      });
-      toggleDrawer(false);
-    }
-
-    function deleteSession(id, e) {
-      e.stopPropagation();
-      sessions = sessions.filter(s => s.id !== id);
-      saveSessions();
-      if (currentId === id) {
-        currentId = Date.now().toString
+const sendBtn = document.getElementById("sendBtn");
+const chatEl = document.getElementById("chat");
+let sessions = JSON.parse(localStorage.getItem("ultron_sessions") || "[]");
+let currentId = Date.now().toString();
+let history = [];
+let ttsEnabled = true;
+let isBusy = false;
+let isListening = false;
+let recognition = null;
+apiKeyInput.value = localStorage.getItem("ultron_key") || "";
+sysPromptInput.value = localStorage.getItem("ultron_sys") || DEFAULT_PERSONA;
+function setBadge(text, active = false) {
+voiceBadge.textContent = text;
+voiceBadge.classList.toggle("active", active);
+}
+function appendMsg(text, sender) {
+const div = document.createElement("div");
+div.className = "msg " + sender;
+div.textContent = text;
+chatEl.appendChild(div);
+chatEl.scrollTop = chatEl.scrollHeight;
+return div;
+}
+function saveSessions() {
+localStorage.setItem("ultron_sessions", JSON.stringify(sessions));
+}
+function updateCurrentSession() {
+if (history.length === 0) return;
+const title = history[0].parts[0].text.slice(0, 32);
+const idx = sessions.findIndex(s => s.id === currentId);
+if (idx >= 0) {
+sessions[idx].messages = [...history];
+} else {
+sessions.unshift({ id: currentId, title, messages: [...history] });
+}
+saveSessions();
+}
+function renderHistory() {
+historyList.innerHTML = "";
+sessions.forEach(s => {
+const item = document.createElement("div");
+item.className = "history-item" + (s.id === currentId ? " active" : "");
+item.onclick = () => loadSession(s.id);
+const span = document.createElement("span");
+span.className = "history-title";
+span.textContent = s.title || "Sohbet";
+const del = document.createElement("button");
+del.className = "del-item";
+del.textContent = "✕";
+del.onclick = (e) => deleteSession(s.id, e);
+item.appendChild(span);
+item.appendChild(del);
+historyList.appendChild(item);
+});
+}
+function toggleDrawer(open) {
+drawer.classList.toggle("open", open);
+overlay.classList.toggle("open", open);
+}
+openDrawerBtn.onclick = () => {
+renderHistory();
+toggleDrawer(true);
+};
+closeDrawerBtn.onclick = () => toggleDrawer(false);
+overlay.onclick = () => toggleDrawer(false);
+settingsToggleBtn.onclick = () => {
+settingsPanel.classList.toggle("open");
+};
+saveSettingsBtn.onclick = () => {
+localStorage.setItem("ultron_key", apiKeyInput.value.trim());
+localStorage.setItem("ultron_sys", sysPromptInput.value.trim() || DEFAULT_PERSONA);
+settingsPanel.classList.remove("open");
+appendMsg("Ayarlar kaydedildi, Efendim.", "bot");
+};
+clearBtn.onclick = () => {
+history = [];
+currentId = Date.now().toString();
+chatEl.innerHTML = "";
+appendMsg("Sohbet temizlendi.", "bot");
+};
+newSessionBtn.onclick = () => {
+currentId = Date.now().toString();
+history = [];
+chatEl.innerHTML = "";
+appendMsg("Yeni sohbet açıldı, Efendim.", "bot");
+toggleDrawer(false);
+};
+function loadSession(id) {
+const found = sessions.find(s => s.id === id);
+if (!found) return;
+currentId = found.id;
+history = [...found.messages];
+chatEl.innerHTML = "";
+history.forEach(m => {
+appendMsg(m.parts[0].text, m.role === "user" ? "user" : "bot");
+});
+toggleDrawer(false);
+}
+function deleteSession(id, e) {
+e.stopPropagation();
+sessions = sessions.filter(s => s.id !== id);
+saveSessions();
+if (currentId === id) {
+currentId = Date.now().toString();
+history = [];
+chatEl.innerHTML = "";
+}
+renderHistory();
+}
+ttsToggleBtn.onclick = () => {
+ttsEnabled = !ttsEnabled;
+ttsToggleBtn.classList.toggle("active", ttsEnabled);
+if (!ttsEnabled && "speechSynthesis" in window) {
+window.speechSynthesis.cancel();
+}
+};
+function speakText(text) {
+if (!ttsEnabled || !("speechSynthesis" in window)) return;
+window.speechSynthesis.cancel();
+const clean = text.replace(/[*#`]/g, "");
+const utter = new SpeechSynthesisUtterance(clean);
+utter.lang = "tr-TR";
+utter.rate = 1.05;
+utter.pitch = 0.85;
+utter.onstart = () => setBadge("Konuşuyor...", true);
+utter.onend = () => setBadge(isListening ? "Dinliyor..." : "Hazır", isListening);
+window.speechSynthesis.speak(utter);
+}
+async function sendMessage(textOverride) {
+const text = (textOverride ?? promptInput.value).trim();
+if (!text || isBusy) return;
+const apiKey = localStorage.getItem("ultron_key");
+if (!apiKey) {
+settingsPanel.classList.add("open");
+appendMsg("Önce ⚙️ Ayarlar kısmından Gemini API anahtarını girmelisin.", "bot");
+return;
+}
+if (!textOverride) promptInput.value = "";
+appendMsg(text, "user");
+history.push({ role: "user", parts: [{ text }] });
+isBusy = true;
+sendBtn.disabled = true;
+const loadingDiv = appendMsg("Düşünüyor...", "bot");
+try {
+const sysPrompt = localStorage.getItem("ultron_sys") || DEFAULT_PERSONA;
+const url = https://googleapis.com{encodeURIComponent(apiKey)};
+const res = await fetch(url, {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({
+systemInstruction: { parts: [{ text: sysPrompt }] },
+contents: history
+})
+});
+const data = await res.json();
+if (!res.ok) {
+throw new Error(data.error?.message || "API hatası oluştu.");
+}
+const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "Yanıt alınamadı.";
+loadingDiv.textContent = reply;
+history.push({ role: "model", parts: [{ text: reply }] });
+updateCurrentSession();
+speakText(reply);
+} catch (err) {
+loadingDiv.textContent = "Hata: " + err.message;
+} finally {
+isBusy = false;
+sendBtn.disabled = false;
+}
+}
+sendBtn.onclick = () => sendMessage();
+promptInput.addEventListener("keydown", (e) => {
+if (e.key === "Enter" && !e.shiftKey) {
+e.preventDefault();
+sendMessage();
+}
+});
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SpeechRecognition) {
+recognition = new SpeechRecognition();
+recognition.lang = "tr-TR";
+recognition.interimResults = false;
+recognition.onstart = () => {
+isListening = true;
+micBtn.classList.add("mic-active");
+setBadge("Dinliyor...", true);
+};
+recognition.onresult = (e) => {
+const transcript = e.results[0][0].transcript;
+sendMessage(transcript);
+};
+recognition.onerror = () => {
+isListening = false;
+micBtn.classList.remove("mic-active");
+setBadge("Ses Hatası", false);
+};
+recognition.onend = () => {
+isListening = false;
+micBtn.classList.remove("mic-active");
+setBadge("Hazır", false);
+};
+micBtn.onclick = () => {
+if (isListening) {
+recognition.stop();
+} else {
+if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+recognition.start();
+}
+};
+} else {
+micBtn.disabled = true;
+micBtn.title = "Tarayıcı ses tanımayı desteklemiyor";
+}
+if (!apiKeyInput.value) {
+settingsPanel.classList.add("open");
+appendMsg("Sistem çevrimiçi. Başlamak için yukarıya Gemini API anahtarını girip Kaydet'e bas.", "bot");
+} else {
+appendMsg("ULTRON çevrimiçi, Efendim.", "bot");
+}
