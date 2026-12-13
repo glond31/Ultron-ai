@@ -1,11 +1,11 @@
 {
-  "name": "ULTRON AI",
-  "short_name": "ULTRON",
+  "name": "J.A.R.V.I.S AI",
+  "short_name": "JARVIS",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0a0a0a",
-  "theme_color": "#b91c1c",
+  "background_color": "#050a12",
+  "theme_color": "#050a12",
   "icons": [
     {
       "src": "./icon-192.png",
