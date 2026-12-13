@@ -29,7 +29,8 @@
     .msg.bot { align-self: flex-start; background: #141418; border: 1px solid #27272a; border-left: 3px solid #ef4444; }
     .bar { padding: 10px 12px; border-top: 1px solid #27272a; display: flex; gap: 8px; background: #18181b; }
     textarea { flex: 1; border: none; background: transparent; color: #fff; resize: none; height: 36px; padding: 8px; outline: none; font-size: 14px; }
-    .c-btn { width: 38px; height: 38px; border-radius: 10px; border: 1px solid #27272a; background: #27272a; color: #fff; cursor: pointer; font-size: 16px; }
+    .c-btn { width: 38px; height: 38px; border-radius: 10px; border: 1px solid #27272a; background: #27272a; color: #fff; cursor: pointer; font-size: 16px; transition: 0.2s; }
+    .c-btn:hover { border-color: #ef4444; }
     .live-modal { display: none; position: fixed; inset: 0; background: radial-gradient(circle at center, #1c0a0a 0%, #09090b 75%); z-index: 60; flex-direction: column; align-items: center; justify-content: space-between; padding: 40px 20px; }
     .live-modal.open { display: flex; }
     .orb { width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, #ef4444 0%, #7f1d1d 65%, transparent 100%); box-shadow: 0 0 40px rgba(239,68,68,0.4); transition: transform 0.3s ease, box-shadow 0.3s ease; }
@@ -75,7 +76,7 @@
   <main id="chat" class="chat"></main>
 
   <div class="bar">
-    <button id="mic" class="c-btn" title="Canlı Sesli Sohbet">🎤</button>
+    <button id="mic" class="c-btn" title="Ultron Canlı Sesli Sohbet">🎤</button>
     <textarea id="inp" placeholder="Mesaj yazın veya mikrofona basın..."></textarea>
     <button id="snd" class="c-btn btn-red">➤</button>
   </div>
@@ -161,7 +162,15 @@
       }
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(t.replace(/[*#`]/g, ""));
-      u.lang = "tr-TR"; u.rate = 1.05; u.pitch = 0.85;
+      u.lang = "tr-TR";
+      u.rate = 0.88;
+      u.pitch = 0.65;
+
+      const voices = speechSynthesis.getVoices();
+      const trVoice = voices.find(v => v.lang.includes("tr") && (v.name.includes("Male") || v.name.includes("Tolga") || v.name.includes("Emre"))) 
+                      || voices.find(v => v.lang.includes("tr"));
+      if (trVoice) u.voice = trVoice;
+
       u.onstart = () => setStatus("Ultron konuşuyor...", "speak");
       u.onend = () => {
         setStatus("Hazır", "");
@@ -185,6 +194,7 @@
         return;
       }
       if (ov === undefined) $("inp").value = "";
+
       add(t, "user");
       hist.push({ role: "user", parts: Array.of({ text: t }) });
       busy = true; $("snd").disabled = true;
