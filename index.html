@@ -27,7 +27,7 @@
     .brand { font-size: 15px; font-weight: 700; color: #38bdf8; letter-spacing: 2px; }
     .pill { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: rgba(15,23,42,0.9); border: 1px solid rgba(56,189,248,0.25); color: #94a3b8; margin-left: 8px; }
     .pill.active { background: rgba(56,189,248,0.16); border-color: #38bdf8; color: #7dd3fc; }
-    .btn { height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid #1e293b; background: #0f172a; color: #e2e8f0; cursor: pointer; font-weight: 600; font-size: 12px; transition: 0.15s; }
+    .btn { height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid #1e293b; background: #0f172a; color: #e2e8f0; cursor: pointer; font-weight: 600; font-size: 12px; transition: 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
     .btn:hover { background: #1e293b; border-color: rgba(56,189,248,0.4); }
     .btn.active, .btn-cyan { background: #0284c7; border-color: #38bdf8; color: #fff; }
     .btn-warn { background: rgba(120, 53, 15, 0.45); border-color: rgba(245, 158, 11, 0.55); color: #fcd34d; }
@@ -35,12 +35,14 @@
     /* Ayarlar Paneli */
     .settings { display: none; padding: 12px; border-bottom: 1px solid #1e293b; background: #0b1322; gap: 8px; flex-direction: column; flex-shrink: 0; }
     .settings.open { display: flex; }
-    .row { display: flex; gap: 8px; }
-    .field { flex: 1; height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid #1e293b; background: #060b14; color: #f8fafc; font-size: 13px; outline: none; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .field { flex: 1; min-width: 180px; height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid #1e293b; background: #060b14; color: #f8fafc; font-size: 13px; outline: none; }
     .field:focus { border-color: #38bdf8; }
+    .mode-chip { height: 28px; padding: 0 10px; border-radius: 99px; border: 1px solid #1e293b; background: #0f172a; color: #94a3b8; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+    .mode-chip.active { border-color: #38bdf8; background: rgba(56,189,248,0.16); color: #7dd3fc; }
 
     /* Geçmiş Çekmecesi */
-    .drawer { position: fixed; top: 0; left: -290px; width: 280px; height: 100dvh; background: #0b1322; border-right: 1px solid rgba(56,189,248,0.22); z-index: 50; transition: 0.2s; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .drawer { position: fixed; top: 0; left: -295px; width: 285px; height: 100dvh; background: #0b1322; border-right: 1px solid rgba(56,189,248,0.22); z-index: 50; transition: 0.2s; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
     .drawer.open { left: 0; }
     .overlay { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.72); z-index: 40; }
     .overlay.open { display: block; }
@@ -109,6 +111,9 @@
     .msg.user { align-self: flex-end; background: #1e293b; color: #f8fafc; border: 1px solid rgba(148,163,184,0.2); }
     .msg.bot { align-self: flex-start; background: rgba(11, 19, 34, 0.94); border: 1px solid rgba(56,189,248,0.18); border-left: 3px solid #38bdf8; color: #e2e8f0; }
     .msg img { max-width: 100%; max-height: 240px; border-radius: 8px; display: block; margin-bottom: 6px; border: 1px solid #334155; }
+    .msg-actions { display: flex; gap: 6px; margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(56,189,248,0.12); }
+    .m-act { background: rgba(15,23,42,0.85); border: 1px solid rgba(56,189,248,0.2); color: #94a3b8; border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .m-act:hover { color: #e2e8f0; border-color: #38bdf8; }
 
     /* Görsel Önizleme Şeridi */
     .preview-strip { display: none; align-items: center; gap: 10px; padding: 8px 12px; background: #0b1322; border-top: 1px solid #1e293b; flex-shrink: 0; }
@@ -122,6 +127,7 @@
     .c-btn { width: 38px; height: 38px; border-radius: 10px; border: 1px solid #1e293b; background: #0f172a; color: #e2e8f0; cursor: pointer; font-size: 16px; transition: 0.2s; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
     .c-btn:hover:not(:disabled) { border-color: #38bdf8; }
     .c-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .c-btn.stop-mode { background: rgba(120, 53, 15, 0.75); border-color: #f59e0b; color: #fef3c7; font-size: 14px; }
 
     /* Görsel Düzenleme Modalı */
     .editor-modal { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.92); z-index: 70; flex-direction: column; align-items: center; justify-content: center; padding: 16px; gap: 12px; }
@@ -151,9 +157,10 @@
       <span>Sohbet Kayıtları</span>
       <button id="cDr" class="btn">✕</button>
     </div>
-    <div style="display:flex;gap:6px">
-      <button id="nSes" class="btn btn-cyan" style="flex:1">+ Yeni Oturum</button>
-      <button id="delAllBtn" class="btn btn-warn" title="Tüm Geçmişi Sil">Tümünü Sil</button>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button id="nSes" class="btn btn-cyan" style="flex:1">+ Yeni</button>
+      <button id="exportTxtBtn" class="btn" title="Aktif Sohbeti TXT Olarak İndir">TXT İndir</button>
+      <button id="delAllBtn" class="btn btn-warn" title="Tüm Geçmişi Sil">Sil</button>
     </div>
     <div id="hList" class="h-list"></div>
   </aside>
@@ -202,6 +209,11 @@
       <input id="key" class="field" type="password" placeholder="Gemini API Anahtarı" />
       <button id="sav" class="btn btn-cyan">Kaydet</button>
     </div>
+    <div class="row" id="modeRow">
+      <button class="mode-chip" data-mode="jarvis">Standart J.A.R.V.I.S.</button>
+      <button class="mode-chip" data-mode="concise">Kısa & Net</button>
+      <button class="mode-chip" data-mode="analytical">Analitik</button>
+    </div>
     <div class="row">
       <input id="sys" class="field" type="text" placeholder="J.A.R.V.I.S. Sistem Kişiliği" />
     </div>
@@ -228,18 +240,44 @@
   </div>
 
   <script>
-    const DEF = "Sen J.A.R.V.I.S.'sin. Kibar, soğukkanlı, son derece analitik, ölçülü ve hafif İngiliz beyefendisi inceliğine sahip bir yapay zeka asistanısın. Kullanıcıya 'Efendim' diye hitap et. Gereksiz uzunluktan kaçın; net, düzenli ve akıcı yanıtlar ver.";
+    const MODES = {
+      jarvis: "Sen J.A.R.V.I.S.'sin. Kibar, soğukkanlı, son derece analitik, ölçülü ve hafif İngiliz beyefendisi inceliğine sahip bir yapay zeka asistanısın. Kullanıcıya 'Efendim' diye hitap et. Gereksiz uzunluktan kaçın; net, düzenli ve akıcı yanıtlar ver.",
+      concise: "Sen J.A.R.V.I.S.'sin. Kullanıcıya 'Efendim' diye hitap et. Dolambaçsız, doğrudan noktaya inen, kısa ve net yanıtlar ver.",
+      analytical: "Sen J.A.R.V.I.S.'sin. Kullanıcıya 'Efendim' diye hitap et. Konuları adım adım, neden-sonuç ilişkisiyle ve teknik doğrulukla analiz ederek yanıtla."
+    };
+    const DEF = MODES.jarvis;
     const $ = id => document.getElementById(id);
 
     let sess = JSON.parse(localStorage.getItem("j_sess") || "[]");
     let cid = Date.now().toString();
     let hist = [];
+    let lastUserPrompt = "";
     let talk = true, busy = false, lis = false, liveMode = false, isSpeaking = false, rec = null;
+    let activeAbort = null;
     let availableVoices = [];
     let pendingImage = null;
 
     $("key").value = localStorage.getItem("j_key") || "";
     $("sys").value = localStorage.getItem("j_sys") || DEF;
+
+    const syncModeButtons = () => {
+      const currentSys = $("sys").value.trim();
+      document.querySelectorAll(".mode-chip").forEach(chip => {
+        const modeKey = chip.getAttribute("data-mode");
+        chip.classList.toggle("active", MODES[modeKey] === currentSys);
+      });
+    };
+
+    document.querySelectorAll(".mode-chip").forEach(chip => {
+      chip.onclick = () => {
+        const modeKey = chip.getAttribute("data-mode");
+        $("sys").value = MODES[modeKey];
+        localStorage.setItem("j_sys", $("sys").value);
+        syncModeButtons();
+      };
+    });
+    $("sys").addEventListener("input", syncModeButtons);
+    syncModeButtons();
 
     // Ses Motoru Yükleme
     const loadVoices = () => {
@@ -282,6 +320,23 @@
       $("orb").className = "orb" + (state === "listen" ? " listening" : state === "speak" ? " speaking" : "");
     };
 
+    const setSendButtonBusyState = (isBusy) => {
+      const btn = $("snd");
+      if (isBusy) {
+        btn.textContent = "⏹";
+        btn.title = "Yanıtı Durdur";
+        btn.classList.remove("btn-cyan");
+        btn.classList.add("stop-mode");
+        btn.disabled = false;
+      } else {
+        btn.textContent = "➤";
+        btn.title = "Gönder";
+        btn.classList.remove("stop-mode");
+        btn.classList.add("btn-cyan");
+        btn.disabled = false;
+      }
+    };
+
     const renderEmptyHudIfNeeded = () => {
       const hasMessages = $("chat").querySelector(".msg") !== null;
       const existingHud = $("chat").querySelector(".hud-empty");
@@ -314,7 +369,39 @@
       renderEmptyHudIfNeeded();
     };
 
-    const add = (t, s, imgDataUrl = null) => {
+    const attachBotActions = (msgEl, getTextFn) => {
+      if (msgEl.querySelector(".msg-actions")) return;
+      const bar = document.createElement("div");
+      bar.className = "msg-actions";
+
+      const copyBtn = document.createElement("button");
+      copyBtn.className = "m-act";
+      copyBtn.textContent = "Kopyala";
+      copyBtn.onclick = async () => {
+        const txt = getTextFn();
+        try {
+          await navigator.clipboard.writeText(txt);
+          copyBtn.textContent = "Kopyalandı";
+          setTimeout(() => { copyBtn.textContent = "Kopyala"; }, 1200);
+        } catch (err) {
+          copyBtn.textContent = "Hata";
+          setTimeout(() => { copyBtn.textContent = "Kopyala"; }, 1200);
+        }
+      };
+
+      const retryBtn = document.createElement("button");
+      retryBtn.className = "m-act";
+      retryBtn.textContent = "Tekrarla";
+      retryBtn.onclick = () => {
+        if (!busy && lastUserPrompt) send(lastUserPrompt);
+      };
+
+      bar.appendChild(copyBtn);
+      bar.appendChild(retryBtn);
+      msgEl.appendChild(bar);
+    };
+
+    const add = (t, s, imgDataUrl = null, withActions = false) => {
       const hud = $("chat").querySelector(".hud-empty");
       if (hud) hud.remove();
 
@@ -326,11 +413,14 @@
         im.src = imgDataUrl;
         d.appendChild(im);
       }
-      if (t) {
-        const span = document.createElement("span");
-        span.textContent = t;
-        d.appendChild(span);
+      const span = document.createElement("span");
+      if (t) span.textContent = t;
+      d.appendChild(span);
+
+      if (s === "bot" && withActions) {
+        attachBotActions(d, () => span.textContent || "");
       }
+
       $("chat").appendChild(d);
       $("chat").scrollTop = $("chat").scrollHeight;
       return d;
@@ -358,7 +448,9 @@
           $("chat").innerHTML = "";
           hist.forEach(x => {
             const txtPart = x.parts.find(p => p.text);
-            add(txtPart ? txtPart.text : "[Görsel]", x.role === "user" ? "user" : "bot");
+            const role = x.role === "user" ? "user" : "bot";
+            if (role === "user" && txtPart?.text) lastUserPrompt = txtPart.text;
+            add(txtPart ? txtPart.text : "[Görsel]", role, null, role === "bot");
           });
           renderEmptyHudIfNeeded();
           drw(false);
@@ -395,6 +487,25 @@
     $("oDr").onclick = () => drw(true);
     $("cDr").onclick = $("ov").onclick = () => drw(false);
 
+    $("exportTxtBtn").onclick = () => {
+      if (!hist.length) {
+        add("Dışa aktarılacak aktif sohbet kaydı bulunmuyor, Efendim.", "bot");
+        return;
+      }
+      const lines = hist.map(item => {
+        const who = item.role === "user" ? "EFENDİM" : "J.A.R.V.I.S.";
+        const body = item.parts.map(p => p.text || "[Görsel]").join(" ");
+        return `[${who}]\n${body}\n`;
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `jarvis-kayit-${new Date().toISOString().slice(0, 10)}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
     $("delAllBtn").onclick = () => {
       sess = [];
       localStorage.removeItem("j_sess");
@@ -410,6 +521,7 @@
     $("sav").onclick = () => {
       localStorage.setItem("j_key", $("key").value.trim());
       localStorage.setItem("j_sys", $("sys").value.trim() || DEF);
+      syncModeButtons();
       $("sPan").classList.remove("open");
       add("Sistem parametreleri güncellendi, Efendim.", "bot");
     };
@@ -605,6 +717,11 @@
 
     // Mesaj ve Görsel Gönderme
     async function send(ov) {
+      if (busy) {
+        if (activeAbort) activeAbort.abort();
+        return;
+      }
+
       const rawText = (ov !== undefined ? ov : $("inp").value).trim();
       if ((!rawText && !pendingImage) || busy) return;
 
@@ -618,6 +735,7 @@
 
       const currentImg = pendingImage;
       const displayText = rawText || "Bu görseli analiz et, Efendim.";
+      lastUserPrompt = displayText;
       if (ov === undefined) $("inp").value = "";
       clearPendingImage();
 
@@ -632,15 +750,20 @@
       hist.push({ role: "user", parts: [{ text: currentImg ? `[Görsel eklendi] ${displayText}` : displayText }] });
 
       busy = true;
-      $("snd").disabled = true;
+      setSendButtonBusyState(true);
       setStatus("Analiz ediliyor...", "");
-      const ld = add("Veriler işleniyor, Efendim...", "bot");
+      const ld = add("Veriler işleniyor, Efendim...", "bot", null, false);
+      const botSpan = ld.querySelector("span") || ld;
+
+      activeAbort = new AbortController();
+      const timeoutId = setTimeout(() => activeAbort.abort(), 25000);
 
       try {
         const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(k)}`;
         const res = await fetch(apiUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: activeAbort.signal,
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: localStorage.getItem("j_sys") || DEF }] },
             contents: requestContents
@@ -650,8 +773,8 @@
         if (!res.ok) throw new Error((data.error && data.error.message) || "API hatası");
 
         const rep = data.candidates?.[0]?.content?.parts?.[0]?.text || "Yanıt üretilemedi, Efendim.";
-        const botSpan = ld.querySelector("span") || ld;
         botSpan.textContent = rep;
+        attachBotActions(ld, () => botSpan.textContent || "");
         $("chat").scrollTop = $("chat").scrollHeight;
         hist.push({ role: "model", parts: [{ text: rep }] });
 
@@ -661,16 +784,21 @@
         saveSessions();
 
         busy = false;
+        setSendButtonBusyState(false);
         speak(rep);
       } catch (e) {
         busy = false;
+        setSendButtonBusyState(false);
         hist.pop();
-        const botSpan = ld.querySelector("span") || ld;
-        botSpan.textContent = "Sistem hatası: " + e.message;
-        setStatus("Hata", "");
+        botSpan.textContent = e.name === "AbortError"
+          ? "İşlem durduruldu veya zaman aşımına uğradı, Efendim."
+          : "Sistem hatası: " + e.message;
+        attachBotActions(ld, () => botSpan.textContent || "");
+        setStatus("Çevrimiçi", "");
         if (liveMode) setTimeout(startListening, 1500);
       } finally {
-        $("snd").disabled = false;
+        clearTimeout(timeoutId);
+        activeAbort = null;
       }
     }
 
