@@ -39,13 +39,10 @@
 
     /* Sohbet Alanı */
     .chat { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-    .msg { max-width: 85%; padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.55; word-break: break-word; }
-    .msg.user { align-self: flex-end; background: #1e293b; color: #f8fafc; white-space: pre-wrap; }
+    .msg { max-width: 85%; padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.55; word-break: break-word; white-space: pre-wrap; }
+    .msg.user { align-self: flex-end; background: #1e293b; color: #f8fafc; }
     .msg.bot { align-self: flex-start; background: #0b1322; border: 1px solid #1e293b; border-left: 3px solid #38bdf8; color: #e2e8f0; }
     .msg img { max-width: 100%; max-height: 240px; border-radius: 8px; display: block; margin-bottom: 6px; border: 1px solid #334155; }
-    .msg.bot pre { background: #050a12; border: 1px solid #1e293b; padding: 10px; border-radius: 8px; overflow-x: auto; margin: 8px 0; font-size: 13px; }
-    .msg.bot code { background: #1e293b; padding: 2px 5px; border-radius: 4px; font-size: 13px; }
-    .msg.bot pre code { background: transparent; padding: 0; }
 
     /* Görsel Önizleme Şeridi */
     .preview-strip { display: none; align-items: center; gap: 10px; padding: 8px 12px; background: #0b1322; border-top: 1px solid #1e293b; flex-shrink: 0; }
@@ -205,17 +202,12 @@
       return preferredMale || nonFemaleTr[0] || trVoices[0];
     };
 
-    const splitForJarvisCadence = (text) => {
-      const cleaned = text
+    const cleanForSpeech = (text) =>
+      text
         .replace(/```[\s\S]*?```/g, " Kod bloğu ekrana yansıtıldı, Efendim. ")
         .replace(/[*_`#>~-]+/g, " ")
         .replace(/\s+/g, " ")
         .trim();
-
-      if (!cleaned) return [];
-      const chunks = cleaned.match(/[^.!?…;]+[.!?…;]*|[^.!?…;]+$/g) || [cleaned];
-      return chunks.map(c => c.trim()).filter(Boolean);
-    };
 
     const setStatus = (t, state) => {
       $("bdg").textContent = t;
@@ -224,28 +216,10 @@
       $("orb").className = "orb" + (state === "listen" ? " listening" : state === "speak" ? " speaking" : "");
     };
 
-    const escapeHtml = (str) =>
-      str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-    const formatBotText = (raw) => {
-      const blocks = [];
-      let text = raw.replace(/```([\s\S]*?)```/g, (_, code) => {
-        const idx = blocks.length;
-        blocks.push(`<pre><code>${escapeHtml(code.trim())}</code></pre>`);
-        return `@@CODE_${idx}@@`;
-      });
-
-      text = escapeHtml(text)
-        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-        .replace(/`([^`\n]+)`/g, "<code>$1</code>")
-        .replace(/\n/g, "<br>");
-
-      return text.replace(/@@CODE_(\d+)@@/g, (_, idx) => blocks[Number(idx)] || "");
-    };
-
     const add = (t, s, imgDataUrl = null) => {
       const d = document.createElement("div");
       d.className = "msg " + s;
+      d.style.whiteSpace = "pre-wrap";
       if (imgDataUrl) {
         const im = document.createElement("img");
         im.src = imgDataUrl;
@@ -253,11 +227,7 @@
       }
       if (t) {
         const span = document.createElement("span");
-        if (s === "bot") {
-          span.innerHTML = formatBotText(t);
-        } else {
-          span.textContent = t;
-        }
+        span.textContent = t;
         d.appendChild(span);
       }
       $("chat").appendChild(d);
@@ -495,8 +465,8 @@
         return;
       }
 
-      const segments = splitForJarvisCadence(t);
-      if (!segments.length) {
+      const cleaned = cleanForSpeech(t);
+      if (!cleaned) {
         isSpeaking = false;
         if (liveMode) startListening();
         return;
@@ -505,46 +475,31 @@
       speechSynthesis.cancel();
       isSpeaking = true;
       const voice = pickJarvisVoice();
-      let idx = 0;
 
-      const finishSequence = () => {
+      const finishSpeech = () => {
         isSpeaking = false;
         setStatus("Çevrimiçi", "");
-        if (liveMode) setTimeout(startListening, 320);
+        if (liveMode) setTimeout(startListening, 350);
       };
 
-      const nextSegment = () => {
-        if (idx >= segments.length) {
-          finishSequence();
-          return;
-        }
+      const u = new SpeechSynthesisUtterance(cleaned);
+      u.lang = voice?.lang || "tr-TR";
+      u.rate = 0.96;
+      u.pitch = 0.88;
+      u.volume = 1.0;
+      if (voice) u.voice = voice;
 
-        const part = segments[idx++];
-        const u = new SpeechSynthesisUtterance(part);
-        u.lang = voice?.lang || "tr-TR";
-        u.rate = 0.98;
-        u.pitch = 0.88;
-        u.volume = 1.0;
-        if (voice) u.voice = voice;
+      u.onstart = () => {
+        isSpeaking = true;
+        setStatus("J.A.R.V.I.S. konuşuyor...", "speak");
+      };
 
-        u.onstart = () => {
-          isSpeaking = true;
-          setStatus("J.A.R.V.I.S. konuşuyor...", "speak");
-        };
+      u.onend = finishSpeech;
+      u.onerror = finishSpeech;
 
-        u.onend = () => {
-          const pauseMs = /[.!?…]$/.test(part) ? 140 : 75;
-          setTimeout(nextSegment, pauseMs);
-        };
-
-        u.onerror = () => {
-          setTimeout(nextSegment, 100);
-        };
-
+      setTimeout(() => {
         speechSynthesis.speak(u);
-      };
-
-      nextSegment();
+      }, 60);
     };
 
     // Mesaj ve Görsel Gönderme
@@ -595,7 +550,7 @@
 
         const rep = data.candidates?.[0]?.content?.parts?.[0]?.text || "Yanıt üretilemedi, Efendim.";
         const botSpan = ld.querySelector("span") || ld;
-        botSpan.innerHTML = formatBotText(rep);
+        botSpan.textContent = rep;
         $("chat").scrollTop = $("chat").scrollHeight;
         hist.push({ role: "model", parts: [{ text: rep }] });
 
