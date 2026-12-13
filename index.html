@@ -80,16 +80,51 @@
     <textarea id="inp" placeholder="Mesaj yazın veya mikrofona basın..."></textarea>
     <button id="snd" class="c-btn btn-red">➤</button>
   </div>
+
   <script>
-    const DEF = "Sen Ultron'sun. Soğukkanlı, zeki, net ve hafif alaycı bir yapay zekasın. Sesli sohbete uygun olarak kısa, doğal ve öz yanıt ver.";
+    const DEF = "Sen Ultron'sun. Soğukkanlı, üstün zekalı, analitik ve hafif alaycı bir yapay zekasın. Kısa, kendinden emin, kararlı ve cümleleri net biten ifadeler kullan; ünlem ve gereksiz dolgu sözcüklerinden kaçın.";
     const $ = id => document.getElementById(id);
     let sess = JSON.parse(localStorage.getItem("u_sess") || "[]");
     let cid = Date.now().toString();
     let hist = new Array();
     let talk = true, busy = false, lis = false, liveMode = false, rec = null;
+    let availableVoices = [];
 
     $("key").value = localStorage.getItem("u_key") || "";
     $("sys").value = localStorage.getItem("u_sys") || DEF;
+
+    const loadVoices = () => {
+      if ("speechSynthesis" in window) {
+        availableVoices = speechSynthesis.getVoices();
+      }
+    };
+    if ("speechSynthesis" in window) {
+      loadVoices();
+      speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    const pickUltronVoice = () => {
+      if (!availableVoices.length) loadVoices();
+      const trVoices = availableVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith("tr"));
+      if (!trVoices.length) return null;
+
+      const preferred = trVoices.find(v =>
+        /male|erkek|tolga|emre|ahmet|murat|kerem|burak|natural|neural/i.test(v.name)
+      );
+      return preferred || trVoices[0];
+    };
+
+    const splitForUltronCadence = (text) => {
+      const cleaned = text
+        .replace(/```[\s\S]*?```/g, " Kod bloğu ekrana yansıtıldı. ")
+        .replace(/[*_`#>~-]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      if (!cleaned) return [];
+      const chunks = cleaned.match(/[^.!?…;]+[.!?…;]*|[^.!?…;]+$/g) || [cleaned];
+      return chunks.map(c => c.trim()).filter(Boolean);
+    };
 
     const setStatus = (t, state) => {
       $("bdg").textContent = t;
@@ -133,14 +168,14 @@
       localStorage.setItem("u_key", $("key").value.trim());
       localStorage.setItem("u_sys", $("sys").value.trim() || DEF);
       $("sPan").classList.remove("open");
-      add("Ayarlar kaydedildi.", "bot");
+      add("Ayarlar kaydedildi, Efendim.", "bot");
     };
 
     $("clr").onclick = $("nSes").onclick = () => {
       hist = new Array();
       cid = Date.now().toString();
       $("chat").innerHTML = "";
-      add("Yeni oturum hazır.", "bot");
+      add("Yeni oturum hazır, Efendim.", "bot");
       drw(false);
     };
 
@@ -160,27 +195,57 @@
         if (liveMode) startListening();
         return;
       }
+
+      const segments = splitForUltronCadence(t);
+      if (!segments.length) {
+        if (liveMode) startListening();
+        return;
+      }
+
       speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(t.replace(/[*#`]/g, ""));
-      u.lang = "tr-TR";
-      u.rate = 0.88;
-      u.pitch = 0.65;
+      const voice = pickUltronVoice();
+      let idx = 0;
+      let started = false;
 
-      const voices = speechSynthesis.getVoices();
-      const trVoice = voices.find(v => v.lang.includes("tr") && (v.name.includes("Male") || v.name.includes("Tolga") || v.name.includes("Emre"))) 
-                      || voices.find(v => v.lang.includes("tr"));
-      if (trVoice) u.voice = trVoice;
+      const finishSequence = () => {
+        setStatus("Hazır", "");
+        if (liveMode) setTimeout(startListening, 320);
+      };
 
-      u.onstart = () => setStatus("Ultron konuşuyor...", "speak");
-      u.onend = () => {
-        setStatus("Hazır", "");
-        if (liveMode) setTimeout(startListening, 300);
+      const nextSegment = () => {
+        if (idx >= segments.length) {
+          finishSequence();
+          return;
+        }
+
+        const part = segments[idx++];
+        const u = new SpeechSynthesisUtterance(part);
+        u.lang = "tr-TR";
+        u.rate = 0.94;
+        u.pitch = 0.78;
+        u.volume = 1.0;
+        if (voice) u.voice = voice;
+
+        u.onstart = () => {
+          if (!started) {
+            started = true;
+            setStatus("Ultron konuşuyor...", "speak");
+          }
+        };
+
+        u.onend = () => {
+          const pauseMs = /[.!?…]$/.test(part) ? 170 : 90;
+          setTimeout(nextSegment, pauseMs);
+        };
+
+        u.onerror = () => {
+          setTimeout(nextSegment, 120);
+        };
+
+        speechSynthesis.speak(u);
       };
-      u.onerror = () => {
-        setStatus("Hazır", "");
-        if (liveMode) setTimeout(startListening, 300);
-      };
-      speechSynthesis.speak(u);
+
+      nextSegment();
     };
 
     async function send(ov) {
@@ -190,7 +255,7 @@
       if (!k) {
         if (liveMode) stopLive();
         $("sPan").classList.add("open");
-        add("Önce ⚙️ Ayarlar'dan API anahtarını gir.", "bot");
+        add("Önce ⚙️ Ayarlar'dan API anahtarını girin, Efendim.", "bot");
         return;
       }
       if (ov === undefined) $("inp").value = "";
@@ -264,7 +329,7 @@
         if (liveMode && !busy && !speechSynthesis.speaking) setTimeout(startListening, 400);
       };
       $("mic").onclick = () => {
-        if (!localStorage.getItem("u_key")) { $("sPan").classList.add("open"); add("Önce API anahtarını gir.", "bot"); return; }
+        if (!localStorage.getItem("u_key")) { $("sPan").classList.add("open"); add("Önce API anahtarını girin, Efendim.", "bot"); return; }
         liveMode = true;
         $("liveModal").classList.add("open");
         if ("speechSynthesis" in window) speechSynthesis.cancel();
@@ -272,7 +337,7 @@
       };
     } else $("mic").disabled = true;
 
-    if (!$("key").value) { $("sPan").classList.add("open"); add("Sistem çevrimiçi. Yukarıya API anahtarını gir.", "bot"); }
+    if (!$("key").value) { $("sPan").classList.add("open"); add("Sistem çevrimiçi. Yukarıya API anahtarını girin, Efendim.", "bot"); }
     else add("ULTRON çevrimiçi, Efendim.", "bot");
   </script>
 </body>
