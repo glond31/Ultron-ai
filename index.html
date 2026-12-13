@@ -2,9 +2,15 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050a12" />
   <title>J.A.R.V.I.S.</title>
   <style>
+    :root {
+      --warn-bg: rgba(120, 53, 15, 0.45);
+      --warn-border: rgba(245, 158, 11, 0.55);
+      --warn-text: #fcd34d;
+    }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
       margin: 0 auto;
@@ -20,6 +26,8 @@
       flex-direction: column;
       max-width: 920px;
       overflow: hidden;
+      border-top: 2px solid rgba(56, 189, 248, 0.35);
+      border-bottom: 2px solid rgba(56, 189, 248, 0.35);
     }
 
     /* Üst Çubuk */
@@ -30,7 +38,7 @@
     .btn { height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid #1e293b; background: #0f172a; color: #e2e8f0; cursor: pointer; font-weight: 600; font-size: 12px; transition: 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
     .btn:hover { background: #1e293b; border-color: rgba(56,189,248,0.4); }
     .btn.active, .btn-cyan { background: #0284c7; border-color: #38bdf8; color: #fff; }
-    .btn-warn { background: rgba(120, 53, 15, 0.45); border-color: rgba(245, 158, 11, 0.55); color: #fcd34d; }
+    .btn-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
 
     /* Ayarlar Paneli */
     .settings { display: none; padding: 12px; border-bottom: 1px solid #1e293b; background: #0b1322; gap: 8px; flex-direction: column; flex-shrink: 0; }
@@ -121,13 +129,13 @@
     .preview-thumb { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; border: 1px solid #38bdf8; }
 
     /* Alt Giriş Çubuğu */
-    .bar { padding: 10px 12px; border-top: 1px solid rgba(56,189,248,0.18); display: flex; align-items: flex-end; gap: 8px; background: rgba(7, 15, 28, 0.94); flex-shrink: 0; }
+    .bar { padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid rgba(56,189,248,0.18); display: flex; align-items: flex-end; gap: 8px; background: rgba(7, 15, 28, 0.94); flex-shrink: 0; }
     textarea { flex: 1; border: 1px solid #1e293b; border-radius: 10px; background: #0f172a; color: #f8fafc; resize: none; height: 38px; max-height: 110px; padding: 8px 10px; outline: none; font-size: 14px; }
     textarea:focus { border-color: #38bdf8; }
     .c-btn { width: 38px; height: 38px; border-radius: 10px; border: 1px solid #1e293b; background: #0f172a; color: #e2e8f0; cursor: pointer; font-size: 16px; transition: 0.2s; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
     .c-btn:hover:not(:disabled) { border-color: #38bdf8; }
     .c-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .c-btn.stop-mode { background: rgba(120, 53, 15, 0.75); border-color: #f59e0b; color: #fef3c7; font-size: 14px; }
+    .c-btn.stop-mode { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); font-size: 14px; }
 
     /* Görsel Düzenleme Modalı */
     .editor-modal { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.92); z-index: 70; flex-direction: column; align-items: center; justify-content: center; padding: 16px; gap: 12px; }
